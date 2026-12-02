@@ -382,5 +382,6 @@
    "type": "DocType"
   }
  ],
- "title": "Construction MS"
+ "title": "Construction MS",
+ "app": "consms"
 }
