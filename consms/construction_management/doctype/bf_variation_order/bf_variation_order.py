@@ -16,8 +16,13 @@ from consms.construction_management.variations import (
 
 class BFVariationOrder(Document):
 	def validate(self):
-		if self.contract and not self.boq:
-			self.boq = frappe.db.get_value("BF Contract", self.contract, "boq")
+		if self.contract:
+			contract_boq = frappe.db.get_value("BF Contract", self.contract, "boq")
+			if self.boq and self.boq != contract_boq:
+				frappe.throw(_("The selected BOQ does not belong to this contract."))
+			self.boq = contract_boq
+		if self.boq and any(line.boq_item for line in self.items):
+			frappe.get_doc("BF Bill of Quantities", self.boq).check_permission("read")
 		self.set_lines()
 
 	def set_lines(self):
@@ -30,9 +35,9 @@ class BFVariationOrder(Document):
 			if line.change_type == "Change to BOQ Line":
 				if not line.boq_item:
 					frappe.throw(_("Row {0}: choose the BOQ line that changes.").format(line.idx))
-				row = frappe.db.get_value("BF BOQ Item", line.boq_item,
+				row = frappe.db.get_value("BF BOQ Item", {"name": line.boq_item, "parent": self.boq, "parenttype": "BF Bill of Quantities", "parentfield": "items"},
 					["parent", "item_no", "description", "uom", "unit_rate", "revised_qty"], as_dict=True)
-				if not row or (self.boq and row.parent != self.boq):
+				if not self.boq or not row:
 					frappe.throw(_("Row {0}: the BOQ line is not from this contract's BOQ.").format(line.idx))
 				line.item_no, line.description, line.uom, line.unit_rate = row.item_no, row.description, row.uom, row.unit_rate
 				line.current_qty = flt(row.revised_qty)
