@@ -8,7 +8,8 @@ recorded as a new revision of the BOQ, so the history of the quantities is kept.
 
 import frappe
 from frappe import _
-from frappe.utils import flt, today
+from frappe.utils import cint, flt, today
+from frappe.desk.search import validate_and_sanitize_search_inputs
 
 from consms.construction_management.ipc import money
 
@@ -211,3 +212,38 @@ def make_budget_revision(variation_order):
 			line.rate_analysis = recipes[line.boq_item]
 	new.insert()
 	return new.name
+
+
+@frappe.whitelist()
+@validate_and_sanitize_search_inputs
+def boq_item_query(doctype, txt, searchfield, start, page_len, filters, as_dict=False):
+	"""Search only the items of a readable parent BOQ."""
+	boq = (filters or {}).get("parent")
+	if doctype != "BF BOQ Item" or not isinstance(boq, str) or not boq:
+		return []
+	frappe.get_doc("BF Bill of Quantities", boq).check_permission("read")
+	return frappe.get_all(
+		"BF BOQ Item",
+		filters={"parent": boq, "parenttype": "BF Bill of Quantities", "parentfield": "items"},
+		or_filters={field: ["like", f"%{txt}%"] for field in ("name", "item_no", "bill", "description")},
+		fields=["name", "item_no", "bill", "description"],
+		order_by="idx asc, name asc",
+		limit_start=max(0, cint(start)),
+		limit_page_length=max(1, min(cint(page_len), 100)),
+		as_list=not as_dict,
+	)
+
+
+@frappe.whitelist()
+def get_boq_item(boq, boq_item):
+	"""Read one line only after authorizing its selected parent."""
+	frappe.get_doc("BF Bill of Quantities", boq).check_permission("read")
+	row = frappe.db.get_value(
+		"BF BOQ Item",
+		{"name": boq_item, "parent": boq, "parenttype": "BF Bill of Quantities", "parentfield": "items"},
+		["item_no", "description", "uom", "unit_rate", "revised_qty"],
+		as_dict=True,
+	)
+	if not row:
+		frappe.throw(_("BOQ line does not belong to the selected BOQ."))
+	return row
