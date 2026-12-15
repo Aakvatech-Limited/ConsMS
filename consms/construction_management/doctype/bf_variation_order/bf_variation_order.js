@@ -3,8 +3,15 @@
 
 frappe.ui.form.on("BF Variation Order", {
 	setup(frm) {
-		frm.set_query("boq_item", "items", () => ({ filters: { parent: frm.doc.boq } }));
+		frm.set_query("boq_item", "items", () => ({
+			query: "consms.construction_management.variations.boq_item_query",
+			filters: { parent: frm.doc.boq },
+		}));
 		frm.set_query("rate_analysis", "items", () => ({ filters: { docstatus: 1 } }));
+	},
+
+	onload(frm) {
+		frm.fields_dict.items.grid.update_docfield_property("boq_item", "ignore_link_validation", 1);
 	},
 
 	refresh(frm) {
@@ -34,7 +41,14 @@ frappe.ui.form.on("BF Variation Item", {
 	boq_item(frm, cdt, cdn) {
 		const row = locals[cdt][cdn];
 		if (!row.boq_item) return;
-		frappe.db.get_value("BF BOQ Item", row.boq_item, ["item_no", "description", "uom", "unit_rate", "revised_qty"]).then((r) => {
+		const boq = frm.doc.boq;
+		const boq_item = row.boq_item;
+		if (!boq) return;
+		frappe.call({
+			method: "consms.construction_management.variations.get_boq_item",
+			args: { boq, boq_item },
+		}).then((r) => {
+			if (frm.doc.boq !== boq || row.boq_item !== boq_item) return;
 			const d = r.message || {};
 			frappe.model.set_value(cdt, cdn, { item_no: d.item_no, description: d.description, uom: d.uom, unit_rate: d.unit_rate, current_qty: d.revised_qty });
 			calculate(cdt, cdn);
