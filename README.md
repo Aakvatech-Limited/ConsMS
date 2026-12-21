@@ -1,12 +1,79 @@
 # ConsMS: Construction Management for ERPNext
 
-ConsMS is a Frappe app for construction contractors. It runs on top of ERPNext.
+## Business summary
 
-It follows a contract from the Bill of Quantities to the payment certificate and the invoice. Money and stock stay in ERPNext. ConsMS adds the construction documents and links them to the ERPNext documents.
+ConsMS (Construction Management Solution) extends ERPNext for construction contractors, civil engineering firms and subcontractors. It connects the tender and Bill of Quantities (BOQ) to contract budgeting, procurement, site execution, measurements, variations, payment certificates and invoicing.
+
+Rather than tracking contractual quantities and project costs in separate spreadsheets, teams can keep the construction-specific records in ConsMS and use ERPNext for purchasing, stock, projects, accounting and payments. **ERPNext is required**; ConsMS is not a standalone accounting or construction application.
+
+### Business problems and benefits
+
+| Without an integrated construction process | With ConsMS |
+| --- | --- |
+| Tender estimates and budgets maintained separately | BOQ-based budgets with material, labour, plant and other costs; optional rate analysis |
+| Orders approved without visibility of remaining budget | Quantity and monetary checks on linked purchasing lines, with configurable controls |
+| Measurements exceed agreed quantities | Revised BOQ limits and client-approved variation orders |
+| Certificates calculated in different spreadsheets | Reusable certificate rules, cumulative valuations, retention, advance recovery and VAT |
+| Site costs difficult to reconcile | ERPNext Project and Task cost allocation, actual and committed costs |
+| Contract records and deadlines scattered | Submittal registers, expiry reminders, Extension of Time requests and follow-up ToDos |
+| Management cannot easily see contract performance | Workspace, financial and progress reports using construction records and ERPNext transactions |
+
+### Who should use ConsMS?
+
+- Contractors working on measured or BOQ-based building, road, bridge, water, irrigation and other infrastructure contracts.
+- Quantity surveyors, estimators, project managers, procurement teams and accounts staff who need a shared view of contract progress and cost.
+- Organizations seeking to integrate site operations with ERPNext rather than maintain a separate finance system.
+
+It is not intended to replace CAD/BIM design software, engineering scheduling tools, payroll, machine telematics or ERPNext's ledger. Specialist requirements beyond the supplied records and reports should be assessed before implementation.
+
+### Current features at a glance
+
+| Business area | Capabilities |
+| --- | --- |
+| Tendering | Client Excel BOQ import with optional AI assistance, tender summaries, bid document and security registers |
+| Contracts | Main contracts and subcontracts, contingency, approved variations, payment currency splits, advance and retention terms |
+| Estimating | Direct BOQ-line budgets, reusable rate analysis recipes, overhead templates and unplanned site costs |
+| Procurement | Linked material requests and purchasing documents; quantity and PO amount budget control |
+| Site execution | Task-based mobilization, site measurements, correction quantities, revised BOQ validation |
+| Change control | Client-approved quantity changes, new items and lump sums; BOQ revision history and budget revision |
+| Commercial certification | Interim, substantial completion and final certificates, mandatory supporting documents, flexible calculation templates, VAT and late-payment interest |
+| Billing | Client Sales Invoices, subcontractor Purchase Invoices and advance payment invoices |
+| Contract administration | Extension of Time, request letters, Frappe timeline, attachments, follow-up assignments and expiry reminders |
+| Management | Nine reports, eight number cards, three charts, and a dedicated Frappe v16 app tile, sidebar and dock |
+
+### Adoption and expected outcomes
+
+ConsMS is a good fit when a contractor bills against quantities and needs to compare contract income, planned cost, commitments and actual project expenditure. It can help improve the traceability of certifications, prevent certain over-budget purchases and reduce duplicate recording. These benefits depend on accurate master data, timely measurements and disciplined posting in ERPNext.
+
+| Implementation area | Typical effort (indicative) |
+| --- | --- |
+| Install on an existing compatible ERPNext bench | Low |
+| Configure project templates, UOMs, roles and contract document types | Medium |
+| Validate client-specific BOQ and IPC templates | Medium to high |
+| Align stock, procurement and accounting processes | Medium to high |
+| Migrate historical BOQs, contracts, certificates and balances | Depends on source data |
+| Train estimating, site, commercial and accounts teams | Medium |
+
+Prepare ERPNext companies, customers, suppliers, items, units, projects, warehouses, accounts and tax templates. Agree on certificate calculations, budget controls, approval responsibilities and opening balances before going live. Use one representative contract for acceptance testing.
+
+**Business FAQ**
+
+- **Do I need ERPNext?** Yes. ConsMS extends it and does not replace it.
+- **Can different clients use different certificate formats?** Yes, using configurable certificate templates and standard print formats; validate each client's terms before use.
+- **Do I need a rate analysis for every BOQ line?** No. Budgets can be entered directly as cost amounts.
+- **Is AI mandatory?** No. BOQs can be entered manually or imported using the built-in reader without an AI key.
+- **Can existing spreadsheets be migrated?** BOQ Excel importing and Frappe Data Import are available; historical contracts, balances and accounting records require a separate migration and reconciliation plan.
+- **Can managers track project profitability?** Yes, using the supplied reports, provided financial transactions are posted against the correct project and tasks.
+
+Screenshots / visual walkthrough: to confirm with a current v16 demonstration site.
 
 ---
 
 ## Contents
+
+- [Business summary](#business-summary)
+- [Current features at a glance](#current-features-at-a-glance)
+- [Adoption and expected outcomes](#adoption-and-expected-outcomes)
 
 1. [How the app works](#how-the-app-works)
 2. [Where to find things](#where-to-find-things)
@@ -28,6 +95,9 @@ It follows a contract from the Bill of Quantities to the payment certificate and
 18. [Reminders](#reminders)
 19. [Troubleshooting](#troubleshooting)
 20. [For developers](#for-developers)
+21. [Repository evidence reviewed](#repository-evidence-reviewed)
+22. [To confirm before publishing / deployment](#to-confirm-before-publishing--deployment)
+23. [Version, support and license](#version-support-and-license)
 
 ---
 
@@ -63,11 +133,13 @@ All ConsMS documents start with "BF".
 
 ## Where to find things
 
-Open the **Construction MS** workspace. It has these sections:
+On Frappe v16, choose **Construction MS** from the Desk app launcher. Its dedicated dock links to the Construction MS, Projects, Buying, Stock and Accounts sidebars, so users can move between construction records and ERPNext without searching for each module.
+
+The Construction MS sidebar includes Home, Pre-Construction, Budget & Procurement, Works Execution, Billing, Contract Administration, Reports and Setup. Home opens the **Construction MS** workspace (`/app/construction-ms`), which has these sections:
 
 | Section | Shortcuts | Numbers |
 | --- | --- | --- |
-| Pre-Construction | Tenders, Bill of Quantities, Contracts, Import BOQ | Open Tenders, Total Contract Value, Monthly Contract Awards chart |
+| Pre-Construction | Tenders, Bill of Quantities, Contracts, Import BOQ | Active Tenders, Total Contract Value, Monthly Contract Awards chart |
 | Budget & Procurement | Budgets, Material Requests, Running Cost vs Budget, Rate Analysis | |
 | Works Execution | Works Execution, Measurement Logs, Variation Orders | |
 | Project Tasks | Project Tasks, Projects | Overdue Tasks, Tasks by Status chart |
@@ -79,16 +151,30 @@ Open the **Construction MS** workspace. It has these sections:
 
 ## Installation
 
-You need a Frappe bench with ERPNext version 15 or 16.
+**App mode:** ERPNext required (declared in `hooks.py`). This README documents the `version-16-hotfix` branch.
+
+| Requirement | Declared compatibility |
+| --- | --- |
+| App | `consms`, version 16.0.0 |
+| Frappe | >=16.0.0-dev, <17.0.0 |
+| ERPNext | >=16.0.0-dev, <17.0.0 |
+| Python | >=3.14 |
+| Packaging | Flit via `pyproject.toml`; Bench/Frappe Cloud dependencies declared separately |
+| Other services | As required by the matching Frappe v16 bench |
+
+An ERPNext v16 site must already exist; this branch does not declare v15 compatibility.
 
 ```bash
-cd $PATH_TO_YOUR_BENCH
-bench get-app https://github.com/Aakvatech-Limited/ConsMS.git --branch master
+cd "$PATH_TO_YOUR_BENCH"
+bench get-app --branch version-16-hotfix https://github.com/Aakvatech-Limited/ConsMS.git
 bench --site <site-name> install-app consms
 bench --site <site-name> migrate
+bench build --app consms
 ```
 
-After each update, always run `bench --site <site-name> migrate`. The migrate adds the custom fields, the starter templates and the document types. It also runs the data patches.
+On Frappe Cloud, choose a compatible v16 bench and install ERPNext before ConsMS. Use the matching repository branch.
+
+After each update, back up the site, test the change on staging, and run `bench --site <site-name> migrate`. Migration installs custom fields, the Task accounting dimension, starter templates and document types, and runs the data patches. Rebuild assets when required by the deployment process.
 
 ---
 
@@ -103,7 +189,7 @@ Do these steps once, before the first contract.
 3. Set **Default Certificate Template**, for example "TANROADS". A contract with no template uses it.
 4. Set **Default BOQ Summary Template**, for example "Tender Summary A-I".
 5. Set **When a Purchase Is Over the Budget Quantity**: Warn, Stop, or Stop unless approved.
-6. Optional: set the **AI BOQ Import** provider and API key, to read BOQs from PDF or Excel files.
+6. Optional: set the **AI BOQ Import** provider and API key, to read BOQs from Excel workbooks.
 
 **In the other setup records:**
 
@@ -129,7 +215,7 @@ The migrate adds these starter records. You can change them or add your own:
 
 The **BF Bill of Quantities** holds the work items. Each line has a bill, an item number, a description, a unit, a quantity and a rate.
 
-- **Import**: type the lines, or use **Import with AI** to read a PDF or Excel file.
+- **Import**: type the lines, use standard Frappe Data Import, or use **Import with AI** to read an Excel workbook (`.xlsx`). The background reader previews the bills, lines, totals and tender summary before inserting them into a draft BOQ. With Gemini, Groq or another OpenAI-compatible provider configured, AI can assist with headings and layout; quantities and rates are copied from workbook cells. A built-in reader works without a key or when the provider is unavailable. Check quantities, rates, totals and summary against the client's original before submitting. Direct PDF import is not implemented by this reader.
 - **VAT-exempt bills**: use **Actions → VAT Exempt Bills** to mark bills with no VAT, for example Preliminaries. Certificates do not charge VAT on these lines.
 - **Provisional sums**: tick **Provisional Sum** on those lines. The Tender Summary can take them off.
 - **Tender Summary**: choose a **Summary Template**. The summary lines calculate the **Bid Price**. See [BOQ Summary templates](#boq-summary-templates).
@@ -196,7 +282,7 @@ The **BF Contract** holds the agreement. Make it from the tender or from the BOQ
 
 **Extension of Time**: use **Create → Extension of Time**. Send the request to the consultant by email from the form. The system then makes a follow-up ToDo for 28 days later. Approved days move the revised completion date.
 
-**Communication**: use the form's timeline (email, comments), attachments and ToDos.
+**Communication**: use the form's timeline (email, comments), attachments and ToDos instead of the former BF Correspondence register. An EOT request can email the request-letter PDF and supporting files to the consultant/client; sending the first request files the letter and creates a follow-up ToDo. Recording approval or rejection files the decision letter and closes the assignment. The separate EOT document table retains supporting evidence.
 
 ---
 
@@ -210,6 +296,11 @@ Each BOQ line has four amounts: materials, labour, plant and other. Fill them in
 - Choose a **BF Rate Analysis** (a recipe for one unit, for example 1 m³ of concrete). The budget multiplies it by the BOQ quantity.
 
 The **Overheads Template** adds lines such as contingency and supervision fee to the direct cost. See [Budget Overheads templates](#budget-overheads-templates).
+
+- Budget lines follow bill order and show the budget rate and margin. The Summary by Bill compares BOQ and planned costs.
+- **Make Recipe** creates a rate analysis from a budget line using per-unit or whole-line resource quantities. Labour, plant and other costs may be amounts rather than stock Items.
+- **Unplanned Site Costs** can be budgeted as a percentage of direct costs or an amount. Running Cost vs Budget compares unallocated costs against this provision.
+- Rate analysis is optional for money-based budgeting; recipes are needed where detailed material-quantity control is required.
 
 ---
 
@@ -255,7 +346,9 @@ The **BF Works Execution** plans a part of the work as project Tasks.
 3. Update the task statuses as the work goes on.
 4. When all its tasks are "Completed", submit the Works Execution.
 
-Measurements can start only after a Mobilization Works Execution is submitted for the contract.
+Measurements can start only after a Mobilization Works Execution is submitted for the contract. BOQ lines, measurement rows and Works Execution validate that selected Tasks belong to the document's project, including when values are pasted or imported.
+
+Use ERPNext Tasks and accounting transactions instead of a separate Site Daily Report or worker/equipment register; those older ConsMS records have been removed.
 
 **Task** is an accounting dimension. Record site costs on the task:
 
@@ -292,7 +385,9 @@ The **BF Variation Order** changes the contract. Each line has one of three type
 | New Item | New item: paving blocks, 200 m² | By measurement, on the certificate's Claim Items |
 | Lump Sum | Move the power line, 5,000,000 fixed | By amount, on the certificate's Claimed Variations |
 
-Record the client's instruction number, approval date and approval letter. On submit, the BOQ gets a new revision.
+Record the client's instruction number, approval date and approval letter. On submit, the BOQ gets a new revision. The order also records the estimated internal cost impact and margin; **Update Budget** can create a revised budget for the changed quantities and new items.
+
+The BOQ line picker searches the selected BOQ by line number, bill or description and checks read permission on its parent BOQ. It no longer requires standalone access to the child table and refuses a line belonging to a different BOQ (PR #32).
 
 ---
 
@@ -358,6 +453,8 @@ When a document type is **Mandatory**, the certificate cannot be submitted until
 ### Due date and late payment interest
 
 - **Certified Date**: the date the engineer certified the certificate. It defaults to the posting date. You can set it after submit.
+- **Payment currencies**: the contract can define currency percentages and conversion rates; the certificate print shows the payment split.
+- **Previous / This Certificate / To Date**: earlier certificate totals are based on period end (creation order breaks ties), so later certificates are not counted as previous.
 - **Payment Due Date** = Certified Date + the contract's Payment Period.
 - The **Late Payment Interest** report shows each certificate against its due date, the payments from the books, the days late and the interest.
 - On the next certificate, Fetch Measurements puts the interest not yet claimed on the typed "Late Payment Interest" line.
@@ -771,7 +868,7 @@ The invoice total is always equal to the certificate to the cent. Rounding is of
 | BOQ Progress | Each BOQ line: original, variation and revised quantity, done to date, remaining |
 | Budget Materials Summary | Each resource over the budget: needed, requested, received |
 | Running Cost vs Budget | Each BOQ line: budget, actual cost, open purchase orders, variance |
-| Contract Profitability | Each main contract: expected profit and profit so far |
+| Contract Profitability | Each main contract: billed value excluding VAT and advance-payment invoices, project expenses, budget with overheads and unplanned site costs, estimated profit |
 | Contract Status Summary | Each contract: value, variations, certified, % complete, retention held, invoiced |
 | Contract Time Tracker | Each contract: start, completion, extensions, days remaining, % time used against % work done |
 | Late Payment Interest | Each certificate: due date, paid, days late, interest |
@@ -779,6 +876,12 @@ The invoice total is always equal to the certificate to the cent. Rounding is of
 | Task Activity | Each task: % done, materials cost, other costs, total |
 
 ---
+
+### Dashboard
+
+The workspace includes eight number cards: Active Tenders, Total Contract Value, Certified to Date, Retention Held, Claims Not Invoiced, Overdue Tasks, Pending Submittals and Expiring Documents.
+
+Three charts show Monthly Contract Awards (main contracts by start date), Certified per Month and Tasks by Status.
 
 ## Reminders
 
@@ -840,6 +943,51 @@ No document is linked to that BOQ yet. A contract, budget or certificate made fr
 
 ## For developers
 
+### ERPNext integration and data model
+
+| Area | Main ConsMS DocTypes | ERPNext integration |
+| --- | --- | --- |
+| Pre-construction | BF Tender, BF Bill of Quantities, BF Contract | Project, Customer, Supplier |
+| Cost planning | BF Budget, BF Rate Analysis | Item, UOM, Material Request and purchasing chain |
+| Execution | BF Works Execution, BF Site Measurement Log | Project, Task, Stock Entry, Purchase Invoice, Journal Entry |
+| Commercial | BF Variation Order, BF Progress Claim, BF Certificate Template | Sales Invoice, Purchase Invoice, Payment Entry / payment ledger |
+| Administration | BF Extension of Time, BF Document Type | Communication, File, ToDo |
+
+The Construction Management module also contains child tables for BOQ items/revisions, budget and recipe items, measurements, variation items, certificate lines, submittals and payment currencies.
+
+Migration adds invoice links `bf_contract`, `bf_progress_claim` and the Sales Invoice advance-payment flag; buying document/header links `bf_boq`, `bf_budget` and line references including `bf_boq_item`. It adds construction type on Project, Task as an accounting dimension, and a Government Institution Customer type option. Connections on several ERPNext forms help users navigate their linked construction documents.
+
+### Permissions and security
+
+The default permission setup is not a full contractor-specific role matrix. Many core records (including Tender, BOQ, Contract, Measurement and Variation Order) grant access to System Manager; Budget, Rate Analysis, Certificate Template and selected setup/administration records also define Projects Manager and Projects User permissions. Review the actual DocType permissions and configure least-privilege roles for estimators, site staff, commercial approvers and accounts teams before deployment. The over-budget approver role is configurable.
+
+The variation lookup authorizes against the parent BOQ and restricts child rows to that parent. Do not give blanket access to child tables to work around lookup errors.
+
+AI assistance sends selected workbook content to the configured provider; review confidentiality, provider data handling and API limits before enabling it. Keep credentials in the password field of Construction Settings. AI preview is optional, and review the preview before saving. No independent security audit or production acceptance is implied.
+
+### Hooks, APIs and background jobs
+
+- `after_migrate`: custom field creation and setup, including Task dimension and starter data.
+- Material Request and Purchase Order: budget warning on validation and enforcement before submission; Material Request also updates requested quantities on submit/cancel.
+- Task updates synchronize Works Execution; inserted Communication records support EOT follow-ups.
+- Daily expiry reminder job; queued BOQ preview processing on the long worker queue.
+- Client scripts extend Material Request, Purchase Order, Project and Task. Dashboard overrides add related construction documents.
+
+Selected internal whitelisted methods (used by Desk; not a separate public integration API):
+
+| Module under `consms.construction_management` | Methods |
+| --- | --- |
+| `boq_ai_import` | `preview_import`, `get_preview`, `insert_into_boq`, `test_connection` |
+| `variations` | `boq_item_query`, `get_boq_item`, `make_variation_order_from_measurement`, `make_budget_revision` |
+| `doctype.bf_budget.bf_budget` | `make_recipe`, `rebuild_resources`, `reprice_from_price_list`, `get_items_for_material_request` |
+| `doctype.bf_extension_of_time.bf_extension_of_time` | `get_eot_request`, `set_decision` |
+
+### Migration and upgrade considerations
+
+Review `consms/patches.txt` and run upgrades on a backup or staging copy first. Historical patches convert certificates to per-certificate values and templates, start BOQ revision history, migrate VAT configuration to Contract, migrate old task cost links to Task accounting dimensions, and remove older correspondence, daily-report and other unused DocTypes. Reconcile contract values, cumulative certificates, invoice totals, advances, retention and project costs after the upgrade.
+
+Do not uninstall from a live site without a backup and dependency review. No dedicated uninstall cleanup hook is declared; review construction records, links on financial documents and custom fields before using the normal Bench uninstall process.
+
 ### Code layout
 
 ```text
@@ -853,7 +1001,7 @@ consms/
 │   ├── variations.py                 Variation Orders and measurement limits
 │   ├── budget.py, progress.py        Budget amounts and progress against the BOQ
 │   ├── task_activity.py              Task costs from the books
-│   ├── boq_ai_import.py              AI import of BOQ files
+│   ├── boq_ai_import.py              Excel BOQ import with optional AI
 │   ├── reminders.py                  Daily expiry reminders
 │   ├── doctype/                      All BF DocTypes
 │   ├── report/                       Script reports
@@ -866,7 +1014,7 @@ The certificate engine is `run_lines()` in `ipc.py`. The BOQ summary and the bud
 
 ### Tests
 
-The tests are in `consms/tests/`.
+Core-flow tests are in `consms/tests/`; additional tests are alongside their DocTypes, including BOQ parent-permission and scope coverage.
 
 Run the tests only on a test site. ERPNext's test setup deletes data, for example all Item Prices. Do not run `bench run-tests` on a site with real data.
 
@@ -881,15 +1029,39 @@ The hooks run Ruff, ESLint, Prettier and Pyupgrade.
 
 ### Contributing
 
-1. Make a branch from `master`.
+1. Make a new branch from the intended v16 target (the repository's default branch is `version-16-hotfix`).
 2. Use a conventional commit prefix: `feat:`, `fix:`, `docs:` or `chore:`.
 3. Add a test when you change a calculation.
-4. Open a pull request to `master`.
+4. Open a pull request to the intended v16 target branch.
 
 ---
 
-## License
+## Repository evidence reviewed
 
-MIT. See `license.txt`.
+| Repository area | Evidence |
+| --- | --- |
+| [pyproject.toml](pyproject.toml), [app version](consms/__init__.py) | v16 compatibility, Python requirement and packaging |
+| [hooks.py](consms/hooks.py), [setup.py](consms/setup.py), [custom_fields.py](consms/custom_fields.py) | ERPNext dependency, events, migration, dimensions and links |
+| [DocTypes](consms/construction_management/doctype/) | Business records, fields, validation and permissions |
+| [BOQ importer](consms/construction_management/boq_ai_import.py), [budget control](consms/budget_control.py), [variations](consms/construction_management/variations.py), [IPC engine](consms/construction_management/ipc.py) | Import, budget checks, change control and certificate calculation |
+| [Workspace](consms/construction_management/workspace/), [sidebar](consms/construction_management/sidebar/), [dock](consms/dock/consms/) | v16 navigation and management dashboard |
+| [Reports](consms/construction_management/report/), [print formats](consms/construction_management/print_format/) | Reports and client-facing print formats |
+| [Patches](consms/patches.txt), [tests](consms/tests/) | Historic upgrades and core-flow regression tests |
+
+## To confirm before publishing / deployment
+
+- Current screenshots and demonstration site.
+- Client-specific certificate, tax, currency, and budget rules with representative acceptance tests.
+- Production role matrix, integration and historical migration requirements.
+- Site-specific infrastructure versions and support arrangements.
+- License copyright holder/year (the MIT license file still contains placeholders).
+
+## Version, support and license
+
+The declared app version is 16.0.0. This guide covers the default `version-16-hotfix` branch, including the BOQ parent-permission fix in PR #32. It does not certify a live deployment.
+
+Maintainer contact in package metadata: **Aakvatech**, info@aakvatech.com.
+
+MIT. See [license.txt](license.txt).
 
 Repository: https://github.com/Aakvatech-Limited/ConsMS
